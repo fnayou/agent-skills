@@ -17,7 +17,7 @@ where settings reach the launcher.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `AGENT_BROWSER_PACKAGE` | `@playwright/mcp@0.0.83` | npm package spec. The default is an exact version so every client runs the same one; raise it deliberately. |
+| `AGENT_BROWSER_PACKAGE` | `@playwright/mcp@0.0.88` | npm package spec. The default is an exact version so every client runs the same one; raise it deliberately. 0.0.88 needs Node.js 20 or later. |
 | `AGENT_BROWSER_EXECUTABLE` | empty | Chromium-family browser binary to launch instead of a Playwright channel, for example Helium (`/Applications/Helium.app/Contents/MacOS/Helium`). No particular browser is required. |
 | `AGENT_BROWSER_CHANNEL` | empty (Playwright's `chrome`) | Playwright `--browser` value when no executable is set, for example `msedge`. |
 | `AGENT_BROWSER_PROFILE` | macOS `~/Library/Application Support/agent-browser/profiles/ai-agent`; elsewhere `${XDG_DATA_HOME:-~/.local/share}/agent-browser/profiles/ai-agent` | Persistent profile used by `playwright-auth`. |
