@@ -37,7 +37,7 @@ jobs:
           cp brand/generated/readme-banner.svg brand/generated/favicon.svg brand/generated/social-preview.png website/assets/
       - run: zensical build --strict
       - run: python scripts/check_docs.py site --base-path /agent-skills/ --palette brand/data/brand.json --require-og-image
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main'
         with:
           path: site/
