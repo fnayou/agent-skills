@@ -52,6 +52,8 @@ rex send -s "$REX_BLOCK" -b "$P" "Read <brief file> and follow it exactly." && \
 
 One line is all `rex send` carries safely: it types the text into the worker's prompt, where a newline can submit early. A long brief sent inline reached a claude worker cut short, twice: "Your message arrived truncated: I saw only from item 3 onward". Every kind read its brief file, a file outside the working tree included.
 
+Check that `$P` is set before every command that takes `-b "$P"`: `[ -n "$P" ] || exit 1`. Given an empty id, `rex capture` returned the foreman's own pane (1.0.0-preview.1), whose text holds the closing line of the brief, so a wait ended as if the worker were done.
+
 ### Status
 
 Each kind reports its own status to Rex. Read it with:

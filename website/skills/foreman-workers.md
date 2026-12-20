@@ -9,6 +9,8 @@ the operator can watch while it runs.
 Paid models think; the local model executes. Work that can be written as
 exact steps goes to pi on a local model. Work that needs investigation goes to
 a paid worker, which makes a small change itself or drafts the steps for pi.
+When the local model does not answer, the foreman says so and gives the same steps
+to Claude Sonnet, or to the fallback your machine file names.
 
 ## When to use it
 
