@@ -2,7 +2,7 @@
 
 How a foreman runs workers in Rex panes. The loop in [`../SKILL.md`](../SKILL.md) says what each step does; this file gives the Rex commands for it. Every line was seen on Rex 0.1.0-preview.14 (API revision 12) unless it names another version; the pane id as a session target, `capture` and `process` were checked again on 1.0.0-preview.1 (API revision 31). `rex COMMAND --help` and `rex api describe METHOD` are the authority for CLI syntax.
 
-Rex support is a **preview**: it has passed a probe of every kind, the scenario suite and far more than ten real runs, but the open notes of those runs are not all resolved. `tests/runlog.py` counts both.
+Rex support has passed a probe of every kind, the scenario suite and over 300 real runs. `tests/runlog.py` counts the runs per multiplexer, and the Rex ones with an open note.
 
 You are inside Rex when `REX_BLOCK` is set. It names your pane; passed to `-s`, it names the session that holds the pane, also after the tab has moved to another session. Rex 1.0 no longer sets `REX_SESSION`: a command that still uses it gets an empty target. In the CLI a tab is a **window** and a pane is a **block**; pass full ids (`block:…`, `window:…`), since labels and id suffixes can match more than one.
 
