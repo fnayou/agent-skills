@@ -97,6 +97,11 @@ summarised: a one-line census is incomplete.
   non-overlapping file and process scope, and state each one as a writer. An
   agent that runs the lane's branch code against a shared resource or external
   system counts as a writer, even when it changes no file in the worktree.
+- A test that runs in its own throwaway container, with the lane mounted
+  read-only and no network, uses no declared shared resource: it needs no
+  claim and does not disturb the owner lane.
+- While the operator edits files in a lane an agent commits from, stage by
+  path; `git add -A` and `git commit -a` sweep the operator's edit in.
 - Run a lane's Git commands one at a time: a `git fetch` and a `git pull` run
   in parallel race on the same ref lock.
 - Serialize operations that can affect a shared resource or external system
