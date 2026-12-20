@@ -66,8 +66,8 @@ it plans, writes the brief, and verifies, while worker agents execute in
 herdr or Rex panes the operator can watch. The foreman changes nothing itself. Work that can be written as exact steps goes to pi on a local model;
 work that needs investigation goes to a paid worker, which may draft the steps
 for pi. When the local model does not answer, the foreman says so and gives the
-same steps to Claude Sonnet, which costs paid tokens, or to the fallback that
-`machine.md` names.
+same steps to Claude Sonnet, or to codex on GPT-6-Luna when Claude cannot take
+them. Both spend a paid budget; `machine.md` can name other fallbacks or none.
 
 - **Requires** a terminal multiplexer, with the foreman session running inside
   one of its panes: herdr (`HERDR_ENV=1`, built against 0.9.3) or Rex
@@ -80,7 +80,7 @@ same steps to Claude Sonnet, which costs paid tokens, or to the fallback that
   Any other kind the multiplexer starts is handled as an unprofiled kind, with every
   dialog left to the operator.
 - **Optional files** in `~/.config/foreman-workers/`, copied from the templates
-  in the skill: `machine.md` (machine facts: local model and its fallback, output-condensing
+  in the skill: `machine.md` (machine facts: local model and its fallbacks, output-condensing
   hooks, the shell tool's time limit), `operator-rules.md` (the operator's own
   rules for workers), and `run-log.md` (one row per run). Without them the
   skill carries on with the worker rules only and records nothing.

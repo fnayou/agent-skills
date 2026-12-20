@@ -2,7 +2,7 @@
 
 What a foreman needs to run a codex worker. Every line here was seen in a run, on codex-cli 0.162.1 unless the line names another version.
 
-A codex worker spends the operator's codex limits, a five-hour one and a weekly one. Eight short probe prompts took 10% of the first and 2% of the second. Ask the operator before a run when they have not named codex themselves, and see **Limits** below.
+A codex worker spends the operator's codex limits, a five-hour one and a weekly one. Eight short probe prompts took 10% of the first and 2% of the second. Ask the operator before a run when they have not named codex themselves, unless codex is the fallback for a local model that is down ([`../SKILL.md`](../SKILL.md)), and see **Limits** below.
 
 ## Modes
 

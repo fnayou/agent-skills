@@ -43,7 +43,14 @@ Paid models think; the local model executes. Choose the brief first, then the ch
 | codex | literal briefs and goal briefs. Spends the operator's codex limits. | [`profiles/codex.md`](profiles/codex.md) |
 | any other kind the multiplexer starts | literal briefs, with every dialog left to the operator. | [`profiles/unprofiled.md`](profiles/unprofiled.md) |
 
-**Local model down: fall back, and say so.** Before the first pi spawn of a task, and when a pi run stalls or times out, check that pi's model can answer: `command -v pi`, then a `curl -s -m 3 <baseUrl>/models` on the `baseUrl` of pi's default provider (`~/.pi/agent/models.json`; print that field only, the file can hold keys). When either fails, tell the operator `pi unavailable: <reason>, continuing with claude/sonnet`, and give the same literal brief to a claude worker started with `--model sonnet`. The machine file can name another fallback, or `none`: then stop and ask. After a stall, first establish what the pi run already changed, and brief the fallback from that state. A model that answers but does the work wrong is not down: that is [`escalation.md`](escalation.md).
+**Local model down: fall back, and say so.** Before the first pi spawn of a task, and when a pi run stalls or times out, check that pi's model can answer: `command -v pi`, then a `curl -s -m 3 <baseUrl>/models` on the `baseUrl` of pi's default provider (`~/.pi/agent/models.json`; print that field only, the file can hold keys). When either fails, give the same literal brief to a fallback worker, and tell the operator which: `pi unavailable: <reason>, continuing with <kind>/<model>`. There are two, and both budgets count as approved for this:
+
+1. `claude/sonnet`: a claude worker started with `--model sonnet`.
+2. `codex/gpt-6-luna`: a codex worker started with `-m gpt-6-luna`.
+
+Take the first. Take the second when the operator prefers it, or when claude is not installed, not signed in, or at its usage limit. When neither can start, stop and ask. The machine file can name other fallbacks, in its own order, or `none`: then stop and ask.
+
+After a stall, first establish what the pi run already changed, and brief the fallback from that state. A model that answers but does the work wrong is not down: that is [`escalation.md`](escalation.md).
 
 Read the profile of a kind before you start a worker of that kind: it holds the modes, the start arguments that load the rules into the worker, how that kind asks for a decision, and what it has already tripped on.
 
