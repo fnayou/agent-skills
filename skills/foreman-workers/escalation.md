@@ -15,7 +15,7 @@ Climb one rung at a time. Every rung starts from state you have verified yoursel
 
 2. **Correct the brief and retry once, on the same kind.** Resume at the failed step, never at step 1: steps that succeeded stay done. To the same worker when it is still there, as its next prompt, saying which step was accepted or corrected and where to resume; otherwise to a fresh worker, with a brief that starts by stating the current state. Report `RETRYING`.
 
-   A step gets two attempts on a local model, the first one included.
+   A step gets two attempts on a local model, the first one included. An attempt logged as a new run still counts: one job went to a local model eight times in a row, each a failed run of its own.
 
 3. **A stronger model of the same kind**, when the machine file names one for this. Without one, skip this rung.
 

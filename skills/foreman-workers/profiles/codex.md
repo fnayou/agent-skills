@@ -18,6 +18,7 @@ A mode is the sandbox the worker is started in, together with `--ask-for-approva
 - `workspace-write` ends at the working tree, with one exception: the system's temporary directories. A `touch` of a file in `/private/tmp`, outside the working tree, ran with no dialog. A write to a directory beside the working tree, under the home directory, failed with `PermissionError: [Errno 1] Operation not permitted`; no dialog, and the worker stopped as its rules say.
 - Under `read-only`, a command the operator or the foreman approves runs outside the sandbox, for that one time: `✔ You approved codex to run … this time`. A branch, two edits, a staging and a commit were five dialogs.
 - In `workspace-write` without the `.git` directory, a blocked git command raised no dialog: it failed with `cannot lock ref`, and the worker stopped as its rules say.
+- In a linked worktree `<working tree>/.git` is a file: pass the main repository's `.git` directory to `--add-dir` instead (`git -C <working tree> rev-parse --path-format=absolute --git-common-dir`). `git add` and `git commit` still raised one dialog each there.
 - codex has no allowlist argument. The sandbox takes that place: there is no standing allowlist and no run allowlist for this kind.
 - Read-only research over the web is dialog-heavy on codex: every `curl`, `gh api` and registry fetch under `read-only` asked, 53 dialogs in one run on 2026-11-13. Give such a brief to a kind that fetches without a dialog, or tell the operator the count to expect before the run.
 
@@ -97,6 +98,7 @@ Would you like to run the following command?
 ## Seen in runs
 
 - A pasted brief was not submitted by the first Enter; a second Enter submitted it. Read the pane after sending.
+- codex 0.170 showed an `Update available` chooser at start. Choose to skip: an update is an install, and the operator's.
 - The first prompt after `/new` lost its first 45 to 50 characters, three times in one task under Rex: a brief path arrived as `eec127f/briefs/…`, and the worker stopped and asked for it. A 12 s wait before the prompt did not help. Send a throwaway prompt (`x`) first, then the brief.
 - A worker asked which instruction files it had loaded named a file that does not exist. Its own account of its context is not evidence; a word planted in the rules and asked back is.
 
@@ -109,4 +111,4 @@ Seen on Rex 0.1.0-preview.14 with codex-cli 0.167.1, in one probe run per step. 
 - **Dialog:** `esc` declined: `Conversation interrupted`, the status became `idle`, and no report followed.
 - **Sandbox:** under `read-only`, a `touch` of a file in `/private/tmp` failed with `Operation not permitted` and raised no dialog; the worker stopped as its rules say. A `rex` command under the same sandbox raised a dialog.
 - **Quit:** type `/quit` and Enter. The status records were removed and the shell came back to the foreground.
-- Started with the foreman's `REX_SESSION`, a worker asked to run `rex session rename "$REX_SESSION" agent-skills-gate0` before it read its brief, following Rex's start-up instruction. That is why the start line unsets both ids and the worker rules leave the multiplexer to the foreman.
+- Started with the foreman's ids, a worker asked to run `rex session rename "$REX_SESSION" agent-skills-gate0` before it read its brief, following Rex's start-up instruction. That is why the start line unsets both ids and the worker rules leave the multiplexer to the foreman.

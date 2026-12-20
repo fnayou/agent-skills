@@ -25,9 +25,9 @@ has reported it.
   - **herdr**: the skill checks `HERDR_ENV=1`. Built against herdr 0.9.3.
     `herdr --skill` and herdr's own command help are the authority for CLI
     syntax.
-  - **Rex** (preview): the skill checks that `REX_SESSION` is set. Probed on
-    Rex 0.1.0-preview.14 with all four profiled kinds; the scenario suite and
-    real runs are still to come. Every kind reports its own status to Rex
+  - **Rex** (preview): the skill checks that `REX_BLOCK` is set. Probed on
+    Rex 0.1.0-preview.14 with all four profiled kinds, then used in
+    real runs. Every kind reports its own status to Rex
     (`working`, `done`, `blocked`), which is how the foreman waits on it.
 
   With neither, the foreman says so and does the work the normal way. When the
@@ -146,7 +146,8 @@ operator.
 proposed with the plan and approved by the operator for one worker, and
 stored nowhere. For a kind that cannot take one, a **dialog gate** script
 answers routine dialogs by rules the operator approved before the run, and
-hands every other dialog back to the foreman.
+hands every other dialog back to the foreman. It is not used when the
+foreman runs under a permission classifier such as auto mode.
 
 ### Reporting
 
@@ -223,7 +224,7 @@ says how to run them.
 - An unprofiled kind gets every dialog sent to the operator and one run per
   pane.
 - One foreman supervises a flat set of workers: no nested foremen.
-- Rex support is a preview: it has passed a probe of each kind, not yet the
-  scenario suite. Rex tells a new agent to rename the session; the foreman
-  starts workers without the session's ids, and the worker rules leave the
+- Rex support is a preview until the open notes of its real runs are resolved.
+  Rex tells a new agent to rename the session; the foreman
+  starts workers without its pane id, and the worker rules leave the
   multiplexer to the foreman.

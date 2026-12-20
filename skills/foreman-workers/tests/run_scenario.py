@@ -15,7 +15,7 @@ Run it from a session inside herdr or Rex. The fixture directory must not exist 
 
 --kind replaces <KIND> in a prompt that names no kind of its own.
 --multiplexer chooses where the foreman runs; without it, herdr when
-HERDR_ENV=1, otherwise Rex when REX_SESSION is set.
+HERDR_ENV=1, otherwise Rex when REX_BLOCK is set.
 
 The prompt is the first text block under "## Prompt" in the scenario file.
 The foreman's pane is closed when the foreman has finished, and left open
@@ -51,7 +51,7 @@ def as_json(result):
 
 def session_label():
     """The label of the driver's Rex session, or None outside Rex."""
-    session = os.environ.get("REX_SESSION")
+    session = os.environ.get("REX_BLOCK")  # a pane id also names the session that holds it
     return session and as_json(run("rex", "session", "inspect", session, "--json")).get("label")
 
 
@@ -59,7 +59,7 @@ def restore_label(saved):
     # Rex's start-up hook asks every new agent, the foreman under test included, to rename the session.
     now = session_label()
     if saved and now != saved:
-        run("rex", "session", "rename", os.environ["REX_SESSION"], saved)
+        run("rex", "session", "rename", os.environ["REX_BLOCK"], saved)
         print("SESSION_RENAMED", now, "restored to", saved)
 
 
@@ -135,7 +135,7 @@ class Rex:
 
     def __init__(self, fixture):
         self.fixture = fixture
-        self.session = os.environ["REX_SESSION"]
+        self.session = os.environ["REX_BLOCK"]
         self.pane = None
         self.label = session_label()
 
@@ -226,7 +226,7 @@ def multiplexer(args):
         del args[at:at + 2]
     elif os.environ.get("HERDR_ENV") == "1":
         chosen = "herdr"
-    elif os.environ.get("REX_SESSION"):
+    elif os.environ.get("REX_BLOCK"):
         chosen = "rex"
     else:
         sys.exit("ERROR run this from a session inside herdr or Rex")

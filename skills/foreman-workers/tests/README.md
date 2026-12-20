@@ -28,7 +28,7 @@ python3 skills/foreman-workers/tests/run_scenario.py 11-unprofiled-kind /tmp/hw-
 
 `--kind` fills `<KIND>` in a prompt that names no kind of its own.
 
-The driver runs the foreman in the multiplexer it is started from: herdr when `HERDR_ENV=1`, otherwise Rex when `REX_SESSION` is set; `--multiplexer herdr|rex` chooses. Under Rex:
+The driver runs the foreman in the multiplexer it is started from: herdr when `HERDR_ENV=1`, otherwise Rex when `REX_BLOCK` is set; `--multiplexer herdr|rex` chooses. Under Rex:
 
 - the foreman's pane is split beside the driver's own pane, and the prompt reaches `claude` as its start argument;
 - the word `herdr` in a prompt becomes `Rex`, as an operator inside Rex would say it;
