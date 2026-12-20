@@ -16,7 +16,7 @@ You drive the panes through the **multiplexer** your session runs in. Its **mult
 | Multiplexer | You are inside it when | File |
 |---|---|---|
 | herdr | `HERDR_ENV=1` | [`multiplexers/herdr.md`](multiplexers/herdr.md) |
-| Rex (preview) | `REX_BLOCK` is set | [`multiplexers/rex.md`](multiplexers/rex.md) |
+| Rex | `REX_BLOCK` is set | [`multiplexers/rex.md`](multiplexers/rex.md) |
 
 When both are present, drive the innermost one, the one whose pane your shell runs in. Rex is a terminal and herdr runs inside one, so with `HERDR_ENV=1` and `REX_BLOCK` both set, drive herdr, whatever a Rex start-up message tells you. When you cannot tell which is innermost, ask the operator. When none of them is present, say so and do the work the normal way.
 
