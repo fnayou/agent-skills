@@ -26,7 +26,7 @@ instructions.
   after you approve the list, and stops at the first that cannot merge.
 - **`foreman-workers`** runs the session as a foreman for an explicitly
   delegated task: it plans, briefs, and verifies while worker agents execute
-  in visible herdr panes, with guard rails on who answers each dialog.
+  in visible herdr or Rex panes, with guard rails on who answers each dialog.
 
 Each skill follows the open Agent Skills `SKILL.md` format. Transferable
 guidance works across Claude Code, Codex, OpenCode, and Pi where each host
