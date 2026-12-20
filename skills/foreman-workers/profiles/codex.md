@@ -50,6 +50,24 @@ Read the pane after the start. codex has been seen to update itself at start and
 
 To end the worker and free its pane for a fresh one: `herdr agent prompt <name> '/quit'`. The pane returns to its shell prompt.
 
+## Model
+
+codex has no alias for a model family: `-m luna` was refused (`The 'luna' model is not supported when using Codex with a ChatGPT account`, 0.179.0). For `codex/luna`, look up the full name in codex's own model list, best rank first, and pass it as `-m <slug>` at the start:
+
+```bash
+python3 -I -c '
+import json, os
+path = os.path.join(os.environ.get("CODEX_HOME") or os.path.expanduser("~/.codex"), "models_cache.json")
+try:
+    found = [m for m in json.load(open(path))["models"] if m["slug"].endswith("-luna") and m["visibility"] == "list"]
+    print(min(found, key=lambda m: m["priority"])["slug"])
+except Exception:
+    print("gpt-6-luna")
+'
+```
+
+The list is codex's internal cache, so its format can change: with no list or no Luna in it, the command prints `gpt-6-luna`.
+
 ## Brief
 
 A codex worker takes a **literal brief** or a **goal brief**. With the rules loaded, the brief carries only the task: for a literal brief its fence, the numbered steps with their `Expect:` lines, and the report wanted.

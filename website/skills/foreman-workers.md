@@ -10,7 +10,7 @@ Paid models think; the local model executes. Work that can be written as
 exact steps goes to pi on a local model. Work that needs investigation goes to
 a paid worker, which makes a small change itself or drafts the steps for pi.
 When the local model does not answer, the foreman says so and gives the same steps
-to Claude Sonnet, or to codex on GPT-6-Luna when Claude cannot take them or you
+to Claude Sonnet, or to codex on its current Luna model when Claude cannot take them or you
 prefer it. Both spend a paid budget; your machine file can name other fallbacks.
 
 ## When to use it
@@ -63,7 +63,7 @@ cp <checkout>/skills/foreman-workers/run-log.example.md ~/.config/foreman-worker
 
 - **`machine.md`**: facts a foreman cannot find by looking: the default local
   model and its server, the fallbacks when it is down (`claude/sonnet`, then
-  `codex/gpt-6-luna`, unless you name others, or `none` to be asked), models pi may take a goal brief on, a stronger model to
+  `codex/luna`, unless you name others, or `none` to be asked), models pi may take a goal brief on, a stronger model to
   escalate to, output-condensing hooks and the prefix they add to commands,
   shell aliases and directory-change hooks, sleep settings, and the time limit
   of the foreman's shell tool. The foreman reads it once before the first

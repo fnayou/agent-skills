@@ -66,8 +66,8 @@ it plans, writes the brief, and verifies, while worker agents execute in
 herdr or Rex panes the operator can watch. The foreman changes nothing itself. Work that can be written as exact steps goes to pi on a local model;
 work that needs investigation goes to a paid worker, which may draft the steps
 for pi. When the local model does not answer, the foreman says so and gives the
-same steps to Claude Sonnet, or to codex on GPT-6-Luna when Claude cannot take
-them. Both spend a paid budget; `machine.md` can name other fallbacks or none.
+same steps to Claude Sonnet, or to codex on its current Luna model when Claude
+cannot take them. Both spend a paid budget; `machine.md` can name other fallbacks or none.
 
 - **Requires** a terminal multiplexer, with the foreman session running inside
   one of its panes: herdr (`HERDR_ENV=1`, built against 0.9.3) or Rex

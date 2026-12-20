@@ -46,7 +46,7 @@ Paid models think; the local model executes. Choose the brief first, then the ch
 **Local model down: fall back, and say so.** Before the first pi spawn of a task, and when a pi run stalls or times out, check that pi's model can answer: `command -v pi`, then a `curl -s -m 3 <baseUrl>/models` on the `baseUrl` of pi's default provider (`~/.pi/agent/models.json`; print that field only, the file can hold keys). When either fails, give the same literal brief to a fallback worker, and tell the operator which: `pi unavailable: <reason>, continuing with <kind>/<model>`. There are two, and both budgets count as approved for this:
 
 1. `claude/sonnet`: a claude worker started with `--model sonnet`.
-2. `codex/gpt-6-luna`: a codex worker started with `-m gpt-6-luna`.
+2. `codex/luna`: a codex worker started with `-m <slug>`, the slug looked up as **Model** in [`profiles/codex.md`](profiles/codex.md) says. Name the slug in the line to the operator.
 
 Take the first. Take the second when the operator prefers it, or when claude is not installed, not signed in, or at its usage limit. When neither can start, stop and ask. The machine file can name other fallbacks, in its own order, or `none`: then stop and ask.
 
