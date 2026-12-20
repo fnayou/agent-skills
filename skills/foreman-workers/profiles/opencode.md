@@ -85,6 +85,7 @@ An allowlist is a list of `allow` rules for `shell`, written after the `ask` rul
 - All are read-only or undone with one command. The worker rules make workers address the repository with `git -C <dir>`, which is the form these match.
 - The pattern is matched against the command as the worker wrote it. Write no hook prefix in it.
 - A command chained behind an allowed one still asks: `git -C <dir> status --porcelain && <another command>` raised a dialog under an allow rule for `git -C * status *`.
+- An `edit` rule is matched against the path relative to the project: allow rules written as absolute paths never matched, and every edit asked.
 - On opencode 2.3.0 a chain behind a pattern that ends in `*` did not ask: a worker's commit and push ran with no dialog under `git -C * commit -m *`, with no rule for push. The likeliest reading is `commit -m … && git push` matched whole. Brief every push and PR command as its own step, and check the remote after a commit run.
 
 **Run allowlist.** Add one `allow` rule per pattern the operator approved for this run, after the standing ones. A rule for `git -C * switch -c *` and one for `python3 -m unittest` each let their command through without a dialog.

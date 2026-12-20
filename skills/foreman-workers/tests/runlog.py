@@ -22,6 +22,7 @@ and opencode workers are not looked up.
 import glob
 import json
 import os
+import re
 import sys
 from collections import Counter
 from datetime import date
@@ -38,7 +39,7 @@ def rows(path):
     """The rows of the log, and the line numbers of rows without the eleven fields."""
     good, malformed = [], []
     for index, line in enumerate(open(path), 1):
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
         if line.startswith("|") and cells[0][:1].isdigit():
             if len(cells) == len(COLUMNS):
                 good.append(dict(zip(COLUMNS, cells)))

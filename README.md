@@ -61,7 +61,7 @@ for pi.
 
 - **Requires** a terminal multiplexer, with the foreman session running inside
   one of its panes: herdr (`HERDR_ENV=1`, built against 0.9.3) or Rex
-  (`REX_SESSION` set; a preview, probed on 0.1.0-preview.14). With neither, the
+  (`REX_BLOCK` set; a preview, probed on 0.1.0-preview.14). With neither, the
   skill says so and works the normal way.
 - **Foreman:** Claude Code is the reference foreman. Another harness runs as
   an unprofiled foreman and says so in its first message.
@@ -117,7 +117,7 @@ skill in that harness.
 | `project-presentation` | `python3`; `rsvg-convert` for raster brand assets; the packages in `requirements-docs.txt` (Zensical) for the documentation track. | Same as Claude Code. | Same as Claude Code. | Same as Claude Code. |
 | `agent-browser` | `claude mcp add -s user` for `playwright`, `playwright-auth`, and `safari-mcp`. | `[mcp_servers.*]` entries in `${CODEX_HOME:-~/.codex}/config.toml`. | `mcp.servers` entries in `~/.config/opencode/opencode.jsonc` (OpenCode 2.x). | `mcpServers` entries in `${PI_CODING_AGENT_DIR:-~/.pi/agent}/mcp.json`. |
 | `project-bootstrap` | `python3`; an authenticated `gh` for any GitHub work; the Matt Pocock setup skill for Create and Adopt. | Same as Claude Code. | Same as Claude Code. | Same as Claude Code. |
-| `foreman-workers` | herdr (`HERDR_ENV=1`) or Rex (`REX_SESSION`, preview), with the session inside one of its panes; at least one worker agent it can start; optional files in `~/.config/foreman-workers/`. The reference foreman. | Same needs as Claude Code. Restart codex after linking: an open session does not see a new skill. Runs as an unprofiled foreman. | Same needs as Claude Code. Runs as an unprofiled foreman. | Not tested as a foreman. |
+| `foreman-workers` | herdr (`HERDR_ENV=1`) or Rex (`REX_BLOCK`, preview), with the session inside one of its panes; at least one worker agent it can start; optional files in `~/.config/foreman-workers/`. The reference foreman. | Same needs as Claude Code. Restart codex after linking: an open session does not see a new skill. Runs as an unprofiled foreman. | Same needs as Claude Code. Runs as an unprofiled foreman. | Not tested as a foreman. |
 
 `agent-browser` client entries are spelled out in
 [`skills/agent-browser/references/setup.md`](skills/agent-browser/references/setup.md).
