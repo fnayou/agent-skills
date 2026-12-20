@@ -13,7 +13,7 @@ across coding-agent harnesses.
 - Define each shared term once. For worktree coordination, the canonical
   definitions are in
   `skills/worktree-lanes/references/terminology.md`. For delegation to
-  workers in herdr panes (foreman, worker, kind, profile, brief, run, dialog,
+  workers in herdr or Rex panes (foreman, worker, kind, profile, brief, run, dialog,
   allowlist), they are in `skills/foreman-workers/references/terminology.md`,
   which links to the worktree-lanes terms instead of redefining them.
 - Do not install skills or create links in a user's home directory without

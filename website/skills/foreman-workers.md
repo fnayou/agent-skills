@@ -10,7 +10,7 @@ Paid models think; the local model executes. Work that can be written as
 exact steps goes to pi on a local model. Work that needs investigation goes to
 a paid worker, which makes a small change itself or drafts the steps for pi.
 When the local model does not answer, the foreman says so and gives the same steps
-to Claude Sonnet, or to the fallback your machine file names.
+to Claude Sonnet, which costs paid tokens, or to the fallback your machine file names.
 
 ## When to use it
 
@@ -29,7 +29,7 @@ has reported it.
     syntax.
   - **Rex**: the skill checks that `REX_BLOCK` is set. Probed on
     Rex 0.1.0-preview.14 with all four profiled kinds, then used in
-    over 300 real runs. Every kind reports its own status to Rex
+    over 300 real runs. Its commands were rechecked on 1.0.0-preview.1. Every kind reports its own status to Rex
     (`working`, `done`, `blocked`), which is how the foreman waits on it.
 
   With neither, the foreman says so and does the work the normal way. When the
@@ -61,7 +61,8 @@ cp <checkout>/skills/foreman-workers/run-log.example.md ~/.config/foreman-worker
 ```
 
 - **`machine.md`**: facts a foreman cannot find by looking: the default local
-  model and its server, models pi may take a goal brief on, a stronger model to
+  model and its server, the fallback when it is down (`claude/sonnet` unless you
+  name another, or `none` to be asked), models pi may take a goal brief on, a stronger model to
   escalate to, output-condensing hooks and the prefix they add to commands,
   shell aliases and directory-change hooks, sleep settings, and the time limit
   of the foreman's shell tool. The foreman reads it once before the first
