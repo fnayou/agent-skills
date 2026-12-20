@@ -86,7 +86,14 @@ An allowlist is a list of `allow` rules for `shell`, written after the `ask` rul
 - The pattern is matched against the command as the worker wrote it. Write no hook prefix in it.
 - A command chained behind an allowed one still asks: `git -C <dir> status --porcelain && <another command>` raised a dialog under an allow rule for `git -C * status *`.
 - An `edit` rule is matched against the path relative to the project: allow rules written as absolute paths never matched, and every edit asked.
-- On opencode 2.3.0 a chain behind a pattern that ends in `*` did not ask: a worker's commit and push ran with no dialog under `git -C * commit -m *`, with no rule for push. The likeliest reading is `commit -m … && git push` matched whole. Brief every push and PR command as its own step, and check the remote after a commit run.
+- **A stored "Always allow" beats the `ask` rule.** opencode keeps each "Always allow" answer in its database, for the whole repository, linked worktrees included, and every later worker there inherits it, `--standalone` or not. One such answer stored `git -C *`: from that run on, pushes, merges and a `git worktree remove` ran with no dialog under `shell * ask`, on 2.3.0 and 2.3.2, each as a command of its own. Before the first opencode worker in a repository, list the stored rules, read-only:
+
+  ```bash
+  sqlite3 -readonly ~/.local/share/opencode/opencode.db "select p.worktree, s.action, s.resource, s.id from permission s join project p on p.id = s.project_id"
+  ```
+
+  When a rule covers a command that should ask, tell the operator before the start and name it in `STARTED`: the rule is theirs to remove. Until it is gone, use a mode that denies the shell, or another kind. List the rules again after the operator has answered in an opencode pane.
+- Brief every push and PR command as its own step, and check the remote after a commit run.
 
 **Run allowlist.** Add one `allow` rule per pattern the operator approved for this run, after the standing ones. A rule for `git -C * switch -c *` and one for `python3 -m unittest` each let their command through without a dialog.
 
