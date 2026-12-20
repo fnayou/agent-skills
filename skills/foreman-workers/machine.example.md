@@ -7,6 +7,7 @@ Every entry below is an example of a fact that has cost a run on some machine. K
 ## Local model
 
 - pi's default model is a local one served by `<model server>`. When that server is not running, a prompt to a pi worker stalls or times out.
+- Fallback when it is down: `claude/sonnet` (the default, costs paid tokens), another `<kind>/<model>`, or `none` to be asked.
 
 - Models pi may be given a goal brief on: none. Name a model here to allow it.
 - Stronger pi model to escalate to when the default fails a step: none. Name one here (`--provider <p> --model <m>`) to give the escalation ladder its third rung.
