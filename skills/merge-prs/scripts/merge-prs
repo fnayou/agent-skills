@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Merge GitHub pull requests one at a time, in the order given, through gh.
+
+  merge-prs [--repo OWNER/REPO] plan <number>...
+  merge-prs [--repo OWNER/REPO] run --method squash|rebase|merge
+            [--approve] [--timeout MINUTES] <number>:<head-sha>...
+
+plan changes nothing. It prints one line per pull request, then the arguments
+run takes. Each argument pins the head commit that was reviewed: run refuses a
+pull request whose head has moved since.
+
+run checks every pull request before it merges the first one. Then, for each:
+update the branch when GitHub reports it behind, wait for the checks, merge,
+confirm. It stops at the first pull request it cannot merge and prints the ones
+left. It works on GitHub only: no local branch or file changes.
+
+Exit status: 0 all merged (or planned), 1 stopped, 2 wrong usage.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+FIELDS = "number,title,author,state,isDraft,baseRefName,headRefOid,mergeable,mergeStateStatus,reviewDecision"
+INTERVAL = float(os.environ.get("MERGE_PRS_INTERVAL", "20"))
+MAX_UPDATES = 3
+# Polls to wait for a state GitHub has not settled yet, such as checks that
+# have not registered on a freshly updated branch.
+SETTLE = 4
+
+
+class Stop(Exception):
+    pass
+
+
+class Gh:
+    def __init__(self, repo):
+        self.repo = ["--repo", repo] if repo else []
+
+    def run(self, *args):
+        return subprocess.run(["gh", "pr", *args, *self.repo], capture_output=True, text=True)
+
+    def view(self, number):
+        # One failed read is often the network: try again before giving up.
+        for attempt in range(3):
+            done = self.run("view", str(number), "--json", FIELDS)
+            if done.returncode == 0:
+                return json.loads(done.stdout)
+            if attempt < 2:
+                time.sleep(min(INTERVAL, 5))
+        raise Stop("cannot read it: " + last_line(done.stderr))
+
+    def checks(self, number):
+        """Check names by bucket. gh exits non-zero for failed, pending and absent checks."""
+        done = self.run("checks", str(number), "--json", "name,bucket")
+        buckets = {"pass": set(), "fail": set(), "pending": set()}
+        if not done.stdout.strip():
+            if "no checks reported" in done.stderr:
+                return buckets
+            raise Stop("cannot read its checks: " + last_line(done.stderr))
+        for check in json.loads(done.stdout):
+            bucket = {"skipping": "pass", "cancel": "fail"}.get(check["bucket"], check["bucket"])
+            buckets[bucket].add(check["name"])
+        return buckets
+
+
+def last_line(text):
+    # gh prints hints after the message; the message is the first line.
+    lines = [line for line in text.splitlines() if line.strip()]
+    return lines[0] if lines else "no message"
+
+
+def say(*words):
+    print(*words, flush=True)
+
+
+def blocker(pr, sha=None):
+    """Why this pull request cannot start, or None."""
+    if pr["state"] != "OPEN":
+        return f"state is {pr['state']}"
+    if pr["isDraft"]:
+        return "it is a draft"
+    if pr["mergeable"] == "CONFLICTING":
+        return "it conflicts with its base branch"
+    if pr["reviewDecision"] == "CHANGES_REQUESTED":
+        return "a reviewer requested changes"
+    if sha and pr["headRefOid"] != sha:
+        return f"head is {pr['headRefOid'][:12]}, not the reviewed {sha[:12]}"
+    return None
+
+
+def plan(gh, numbers):
+    ready, bases, stopped = [], set(), False
+    for number in numbers:
+        try:
+            pr = gh.view(number)
+            checks = gh.checks(number)
+        except Stop as reason:
+            say("CANNOT", f"#{number}", reason)
+            stopped = True
+            continue
+        counts = " ".join(f"{name}={len(found)}" for name, found in checks.items())
+        why = blocker(pr) or (checks["fail"] and "failed: " + ", ".join(sorted(checks["fail"])))
+        say("CANNOT" if why else "READY", f"#{number}", pr["headRefOid"][:12], f"base={pr['baseRefName']}",
+            f"by={pr['author']['login']}", f"review={pr['reviewDecision'] or 'none'}", f"checks[{counts}]",
+            pr["title"], f"-- {why}" if why else "")
+        bases.add(pr["baseRefName"])
+        if not why:
+            ready.append(f"{number}:{pr['headRefOid']}")
+    if len(bases) > 1:
+        say("CANNOT", "different base branches:", ", ".join(sorted(bases)), "-- run one base at a time")
+        stopped = True
+    if ready:
+        say("RUN", " ".join(ready))
+    return 1 if stopped or len(ready) < len(numbers) else 0
+
+
+def merge_one(gh, number, sha, args):
+    deadline = time.time() + args.timeout * 60
+    pr = gh.view(number)
+    why = blocker(pr, sha)
+    if why:
+        raise Stop(why)
+    head, updates, quiet, approved = sha, 0, 0, False
+    expected = set().union(*gh.checks(number).values())
+    said = None
+    while True:
+        if time.time() > deadline:
+            raise Stop(f"still {said or 'unsettled'} after {args.timeout} minutes")
+        pr = gh.view(number)
+        why = blocker(pr, head)
+        if why:
+            raise Stop(why)
+        state = pr["mergeStateStatus"]
+        if state == "BEHIND":
+            if updates == MAX_UPDATES:
+                raise Stop(f"behind its base again after {MAX_UPDATES} updates")
+            updates += 1
+            say("UPDATE", f"#{number}", "is behind", pr["baseRefName"])
+            done = gh.run("update-branch", str(number), *(["--rebase"] if args.method == "rebase" else []))
+            if done.returncode != 0:
+                raise Stop("update failed: " + last_line(done.stderr))
+            head = moved_head(gh, number, head, deadline)
+            quiet, approved = 0, False
+            time.sleep(INTERVAL)  # GitHub can still call the new head behind for a moment
+            continue
+
+        checks = gh.checks(number)
+        if checks["fail"]:
+            raise Stop("failed: " + ", ".join(sorted(checks["fail"])))
+        waiting = sorted(checks["pending"])
+        if waiting:
+            quiet, now = 0, "waiting for " + ", ".join(waiting)
+        else:
+            quiet += 1
+            missing = expected - checks["pass"]
+            if missing and quiet < SETTLE:
+                now = "waiting for checks to register"
+            elif state in ("CLEAN", "HAS_HOOKS", "UNSTABLE"):
+                return merge(gh, number, head, args.method, deadline)
+            elif state == "BLOCKED" and args.approve and not approved and pr["reviewDecision"] == "REVIEW_REQUIRED":
+                done = gh.run("review", str(number), "--approve")
+                if done.returncode != 0:
+                    raise Stop("approval failed: " + last_line(done.stderr))
+                say("APPROVED", f"#{number}")
+                approved, quiet, now = True, 0, "approved"
+            elif quiet < SETTLE:
+                now = f"GitHub reports {state}"
+            elif state == "BLOCKED":
+                raise Stop(f"blocked by a branch rule, review={pr['reviewDecision'] or 'none'}")
+            else:
+                now = f"GitHub reports {state}"
+        if now != said:
+            say("WAIT", f"#{number}", now)
+            said = now
+        time.sleep(INTERVAL)
+
+
+def moved_head(gh, number, old, deadline):
+    """The head commit after an update, once GitHub shows it."""
+    while time.time() < deadline:
+        new = gh.view(number)["headRefOid"]
+        if new != old:
+            return new
+        time.sleep(min(INTERVAL, 5))
+    raise Stop("the updated head never appeared")
+
+
+def merge(gh, number, head, method, deadline):
+    # --match-head-commit closes the gap between the last read and the merge.
+    done = gh.run("merge", str(number), f"--{method}", "--match-head-commit", head)
+    if done.returncode != 0:
+        raise Stop("merge refused: " + last_line(done.stderr))
+    while True:
+        pr = gh.view(number)
+        if pr["state"] == "MERGED":
+            say("MERGED", f"#{number}", head[:12], pr["title"])
+            return
+        if pr["state"] != "OPEN" or time.time() > deadline:
+            raise Stop(f"merge accepted, but its state is {pr['state']}")
+        time.sleep(min(INTERVAL, 5))
+
+
+def run(gh, args):
+    pairs = []
+    for item in args.pulls:
+        found = re.fullmatch(r"(\d+):([0-9a-f]{40})", item)
+        if not found:
+            print(f"merge-prs: {item!r} is not <number>:<40-character head sha>; plan prints them", file=sys.stderr)
+            return 2
+        pairs.append((int(found.group(1)), found.group(2)))
+    if len({number for number, _ in pairs}) < len(pairs):
+        print("merge-prs: a pull request is listed twice", file=sys.stderr)
+        return 2
+
+    bad, bases = False, set()
+    for number, sha in pairs:
+        try:
+            pr = gh.view(number)
+            bases.add(pr["baseRefName"])
+            why = blocker(pr, sha)
+        except Stop as reason:
+            why = reason
+        if why:
+            say("STOP", f"#{number}", why)
+            bad = True
+    if len(bases) > 1:
+        say("STOP", "different base branches:", ", ".join(sorted(bases)))
+        bad = True
+    if bad:
+        say("NOTHING MERGED")
+        return 1
+
+    for at, (number, sha) in enumerate(pairs):
+        try:
+            merge_one(gh, number, sha, args)
+        except Stop as reason:
+            say("STOP", f"#{number}", reason)
+            say("MERGED", at, "OF", len(pairs), "LEFT", " ".join(f"#{n}" for n, _ in pairs[at:]))
+            return 1
+    say("ALL MERGED", len(pairs))
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="merge-prs", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--repo", help="OWNER/REPO; default: the repository of the current directory")
+    commands = parser.add_subparsers(dest="command", required=True)
+    planning = commands.add_parser("plan")
+    planning.add_argument("pulls", nargs="+", type=int, metavar="number")
+    running = commands.add_parser("run")
+    running.add_argument("--method", required=True, choices=("squash", "rebase", "merge"))
+    running.add_argument("--approve", action="store_true", help="approve one that only lacks a review")
+    running.add_argument("--timeout", type=float, default=45, help="minutes per pull request (default 45)")
+    running.add_argument("pulls", nargs="+", metavar="number:head-sha")
+    args = parser.parse_args()
+    gh = Gh(args.repo)
+    return plan(gh, args.pulls) if args.command == "plan" else run(gh, args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

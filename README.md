@@ -51,6 +51,14 @@ file generation, GitHub governance templates, and an opt-in Taskfile/Docker
 workflow. Audit is read-only; publishing and Git writes require separate
 approval. See [`skills/project-bootstrap/SKILL.md`](skills/project-bootstrap/SKILL.md).
 
+### `merge-prs`
+
+Merges a batch of open GitHub pull requests one at a time, after you approve
+the list: it updates a branch that is behind, waits for its checks, merges, and
+stops at the first that cannot merge. Each pull request is pinned to the head
+commit that was reviewed. See
+[`skills/merge-prs/SKILL.md`](skills/merge-prs/SKILL.md).
+
 ### `foreman-workers`
 
 Runs the session as a foreman for a task the operator delegates explicitly:
@@ -114,6 +122,7 @@ skill in that harness.
 |---|---|---|---|---|
 | *every skill: link* | `~/.claude/skills/<skill>` | `~/.agents/skills/<skill>` | `~/.agents/skills/<skill>` | `~/.agents/skills/<skill>` |
 | `worktree-lanes` | Nothing else documented. | Nothing else documented. | Nothing else documented. | Nothing else documented. |
+| `merge-prs` | `python3`; an authenticated `gh`. | Not tested. | Not tested. | Not tested. |
 | `project-presentation` | `python3`; `rsvg-convert` for raster brand assets; the packages in `requirements-docs.txt` (Zensical) for the documentation track. | Same as Claude Code. | Same as Claude Code. | Same as Claude Code. |
 | `agent-browser` | `claude mcp add -s user` for `playwright`, `playwright-auth`, and `safari-mcp`. | `[mcp_servers.*]` entries in `${CODEX_HOME:-~/.codex}/config.toml`. | `mcp.servers` entries in `~/.config/opencode/opencode.jsonc` (OpenCode 2.x). | `mcpServers` entries in `${PI_CODING_AGENT_DIR:-~/.pi/agent}/mcp.json`. |
 | `project-bootstrap` | `python3`; an authenticated `gh` for any GitHub work; the Matt Pocock setup skill for Create and Adopt. | Same as Claude Code. | Same as Claude Code. | Same as Claude Code. |
@@ -235,6 +244,8 @@ checks:
   servers, a bypassed launcher, a missing client config, and a stale profile
   lock;
 - `project-bootstrap`: its unit tests pass and its scripts parse;
+- `merge-prs`: its script is linked and executable, and its tests pass against a
+  fake `gh`;
 - `foreman-workers`: the files `SKILL.md` links to exist, its terminology
   exists, every Python file under `tests/` compiles, and the scenario fixture
   builds and passes its own check (`RESULT 00-fixture PASS`).

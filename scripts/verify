@@ -220,6 +220,11 @@ python3 -I -c 'import ast, sys; [ast.parse(open(path).read()) for path in sys.ar
   "${BOOTSTRAP_SKILL}/scripts/scaffold.py" \
   "${BOOTSTRAP_SKILL}/scripts/validate.py" || fail "project-bootstrap scripts do not parse"
 
+MERGE_SKILL="${SKILLS_ROOT}/merge-prs"
+grep -q '(scripts/merge-prs)' "${MERGE_SKILL}/SKILL.md" || fail "merge-prs script is not discoverable"
+[[ -x "${MERGE_SKILL}/scripts/merge-prs" ]] || fail "merge-prs script is not executable"
+"${PYTHON:-python3}" -B -I -m unittest discover -s "${MERGE_SKILL}/tests" || fail "merge-prs tests failed"
+
 FOREMAN_SKILL="${SKILLS_ROOT}/foreman-workers"
 FOREMAN_FILE="${FOREMAN_SKILL}/SKILL.md"
 for reference in worker-rules.md parallel.md escalation.md profiles/pi.md profiles/claude.md \
@@ -247,4 +252,4 @@ FIXTURE_GIT_ENV=(env GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 \
 fixture_report=$("${FIXTURE_GIT_ENV[@]}" "${PYTHON:-python3}" -B -I "${FOREMAN_SKILL}/tests/check.py" 00-fixture "${FIXTURE_ROOT}" || true)
 grep -q '^RESULT 00-fixture PASS' <<<"${fixture_report}" || fail "foreman-workers fixture failed its own check"
 
-printf '%s\n' 'PASS: skills, installer, agent browser, project-bootstrap, foreman-workers, and brand and documentation starters verified'
+printf '%s\n' 'PASS: skills, installer, agent browser, project-bootstrap, merge-prs, foreman-workers, and brand and documentation starters verified'
