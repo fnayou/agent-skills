@@ -39,6 +39,7 @@ preferred term in reports.
 | main worktree, worktree on main | primary worktree (check the branch separately) |
 | base branch, target branch | integration branch |
 | switch the container to this worktree | claim |
+| the repository's session, a tab per lane (Rex) | manager workspace group, manager workspace ([Rex](rex.md)) |
 
 ## Usage rules
 
