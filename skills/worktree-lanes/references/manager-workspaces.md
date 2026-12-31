@@ -7,6 +7,10 @@ the core skill: the lane census, authorization boundaries, and closure
 readiness in [SKILL.md](../SKILL.md) still govern, and every term is defined
 in [the canonical terminology](terminology.md).
 
+When the manager is Rex, read [Rex](rex.md) before the first manager action:
+it maps these terms onto Rex sessions, tabs and panes, and resolves a tab's
+worktree, which Rex does not record.
+
 Each gate below is an observation, not a permission. Stop at the first gate
 that is unsupported, ambiguous, or fails, and report what was observed.
 
@@ -234,8 +238,9 @@ and retain it. Removing it contacts the remote, for example
 `git remote prune origin` or `git fetch --prune`, so run it only when the
 operator names that action.
 
-The manager can drop a workspace on its own after a merge while Git still lists
-the worktree. Never infer one from the other; read both inventories.
+A manager or its plugin can drop a workspace on its own after a merge while Git
+still lists the worktree, or keep one after the worktree is gone. Never infer
+one from the other; read both inventories.
 
 ### Completion
 
